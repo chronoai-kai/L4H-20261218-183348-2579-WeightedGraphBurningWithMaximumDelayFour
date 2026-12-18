@@ -1,0 +1,121 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "单点空边图满足连通性。空顶点类型没有连通实例。任意有限图可重标到 Fin n。",
+      "clause": "graph_domain",
+      "conclusion": "每个满足图域与权重前提的实例各自需要一份日历，命题在任意正图阶均作同样要求。",
+      "definitions": "Fintype 提供有限顶点集合，SimpleGraph 的邻接对称且无自环，Connected 包含非空性。",
+      "dependencies": "图域解释依赖 Mathlib 的 Fintype、SimpleGraph 和 Connected，以及有限图重标号。",
+      "hypotheses": "图只受有限、简单、连通和非空约束。权重前提在图的量词之后单独施加。",
+      "nonvacuity": "每个正图阶可取完全图，并让一点权重为四，其余为一，从而满足全部图域与权重前提。",
+      "quantifiers": "对每个有限顶点类型以及该类型上的每个连通简单图作全称量化，故图阶由实例自由决定。",
+      "scope_and_credit": "Yu 第 2 节给出图类，第 5.2 问在固定最大延迟的分句中保留所有图阶。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "相邻顶点可分别取一与四。任一点取零都会违反前提，即使另一点取四。",
+      "clause": "vertex_delays",
+      "conclusion": "每个满足正性和最大值前提的函数都需要自己的合法日历，包含全部可行的非均匀配置。",
+      "definitions": "自然数上的严格正值与正整数延迟一一对应，函数允许不同顶点有不同取值。",
+      "dependencies": "权重类型使用 Lean 的自然数和严格序，发送点延迟由 ActiveBy 的传播构造规则读取。",
+      "hypotheses": "零延迟被逐点正性排除，最大延迟恰为四在紧随其后的等式中进一步限制函数。",
+      "nonvacuity": "两点一边的图配权重一与四，给出连通、非均匀且最大延迟恰为四的实例。",
+      "quantifiers": "先对整个延迟函数作全称量化，再对其每个顶点分别检查严格正值。",
+      "scope_and_credit": "逐点正整数延迟来自四位原作者的定义 2.1，Yu 在引言沿用这一设置。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "仅有一至三的函数达不到等式，含五的函数超出等式，全部取四则满足等式。",
+      "clause": "maximum_delay",
+      "conclusion": "存在合法日历的要求适用于最大值恰为四的每个实例，也包含延迟统一为四的实例。",
+      "definitions": "maximumDelay 在全部顶点上取自然数上确界，有限非空时即为某个顶点达到的最大值。",
+      "dependencies": "有限顶点枚举由 Fintype 提供，最大值由 Finset.univ.sup 在自然数序上给出。",
+      "hypotheses": "严格正值与最大值等式合用，要求每点取一至四之间的整数，并至少有一个顶点取四。",
+      "nonvacuity": "单点图给其唯一顶点延迟四即满足等式，非均匀配置也能满足等式。",
+      "quantifiers": "最大延迟等式作用于每一个已选定的图和延迟函数，对所有这种实例保留后续命题。",
+      "scope_and_credit": "Yu 第 5.2 问允许分别固定二、三或四。AF68 的树族延迟为二倍参数加一，最小为五。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "源点最早在第一轮激活，正传播延迟使第零轮也无法由传播构造得到激活。",
+      "clause": "calendar_and_initial_round",
+      "conclusion": "存在量词要求一份完整的合法日历，有限见证可以用空轮延长到所有后续下标。",
+      "definitions": "none 表示空过该轮，some 表示指定唯一源点。ActiveBy 的源点构造从下标加一开始计轮。",
+      "dependencies": "Calendar 使用自然数和 Option。初态结论同时依赖源点规则的下标偏移与权重正性。",
+      "hypotheses": "日历型容许一轮至多一个源点，Legal 再对每个实际指定的源点检查轮初状态。",
+      "nonvacuity": "单点图第一轮选择其顶点，其余各轮留空，得到一份合法的无限日历。",
+      "quantifiers": "日历对每个自然数下标给出一个可选顶点，第零个下标对应第一轮。",
+      "scope_and_credit": "原定义 2.1 从第一轮起计，初始全体未激活，且每轮至多选择一个合格源点。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "两点相邻，先点延迟一的点，第二轮可选择延迟四的另一点，同时第一点恰在第二轮传火。",
+      "clause": "concurrent_legality",
+      "conclusion": "已在上一轮结束时激活的顶点不可再选，轮初未激活而当轮收到火的顶点仍有选择资格。",
+      "definitions": "下标 t 的日历项对应第 t 加一轮，ActiveBy 截至 t 的状态正是这一轮开始时的状态。",
+      "dependencies": "Legal 依赖 ActiveBy 的截止轮定义和 Calendar 的下标约定。正延迟保证传播有向后时序。",
+      "hypotheses": "源点在选定当轮开始时必须未激活。该轮中到达的传播仍可和选源同时发生。",
+      "nonvacuity": "第一轮可选任一个尚未激活的顶点，其余轮填空也符合每一轮的合法性条件。",
+      "quantifiers": "合法性检查所有下标与顶点，只有实际指定为源点的下标和顶点组合触发条件。",
+      "scope_and_credit": "并发明确见于原定义 2.1 和 Yu 引言，冻结文本保留了轮初检查的时点。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "当发送点首激活于第一轮且延迟为四时，接收点在第五轮可由该边激活，第五轮正好可作截止轮。",
+      "clause": "activation_and_transmission",
+      "conclusion": "归纳比较传播事件与构造推导，两者在各截止轮给出同一激活集合。构造中的截止上界还保留激活状态。",
+      "definitions": "若发送点首激活于 a 且 a 至多为见证轮 t，则实际到达轮 a 加发送点延迟至多为 t 加该延迟。实际到达反向以 a 为见证。",
+      "dependencies": "该对应依赖两条 ActiveBy 构造规则和权重严格正性，正性使每次实际传播依赖更早的首激活。",
+      "hypotheses": "传播要求 G.Adj u v 并计入发送点 u 的正延迟。接收点的延迟由它后续发送时使用。",
+      "nonvacuity": "两点相邻且权重分别为四与一，第一轮选权重四的点即可见证通过该边在第五轮到达。",
+      "quantifiers": "任意截止轮和顶点均可由源点或某次邻接传播见证，传播规则适用于发送点的每个邻居。",
+      "scope_and_credit": "发送点计时与火到达当轮激活遵循原定义 2.1，Yu 引言以首激活轮加延迟重述。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "最后一轮由源点或传播激活的顶点均计入。刚激活的点可以尚有剩余传播延迟。",
+      "clause": "completion",
+      "conclusion": "到达截止轮的状态是累计激活集合，早于截止轮已激活的点一直计入完成条件。",
+      "definitions": "Completes 将所有顶点截至该轮已激活写成全称条件，ActiveBy 接纳恰在该轮的激活。",
+      "dependencies": "完成谓词依赖 ActiveBy 的累计时态，合法性由目标的另一合取项一起检查。",
+      "hypotheses": "目标要求同一日历另满足 Legal，两个条件共享图、权重与日历。",
+      "nonvacuity": "单点第一轮靠源点激活即完成，取后续任意截止轮仍对该点满足完成条件。",
+      "quantifiers": "固定图、权重、同一日历和同一截止轮后，完成要求对每个顶点同时成立。",
+      "scope_and_credit": "原定义 2.1 以全体已激活为完成标准，Yu 引言采用同一个最小完成轮。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "最优日历若提早完成，后续空轮保持合法并保留完成。恰在截止轮完成也满足界。",
+      "clause": "minimum_and_schedule",
+      "conclusion": "最小完成轮至多为指定截止轮与存在合法日历到该截止轮完成双向等价。",
+      "definitions": "燃烧数是合法完成轮集合的最小值。只要还有未激活顶点就选一个，可在至多图阶那么多轮完成。",
+      "dependencies": "对应依赖 Calendar、Legal、Completes 的同一参数和自然数的良序，激活单调来自两个构造规则。",
+      "hypotheses": "有限性保证完成轮集合非空，自然数的最小元可达到。激活单调且空轮可延长日历。",
+      "nonvacuity": "单点权重为四时最小完成轮为一，该实例拥有最早日历，也有满足第二轮截止的同一日历。",
+      "quantifiers": "对每个已定的图和权重存在一个源点日历，该日历同时满足合法与按时完成。",
+      "scope_and_credit": "最小合法完成轮的定义由原定义 2.1 与 Yu 引言给出，冻结目标保留其精确比较。",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "图阶一、二、四分别给出截止轮二、三、四，平方根为整数或非整数时均与原式一致。",
+      "clause": "exact_ceiling",
+      "conclusion": "合法日历须在公式指明的精确自然数轮次结束时已激活全部顶点。",
+      "definitions": "取 Fintype.card 和 maximumDelay 转为实数，在实数内相乘后开平方，再以 Nat.ceil 取上整。",
+      "dependencies": "公式依赖 Mathlib 的 Real.sqrt 与 Nat.ceil，以及 Fintype.card 和有限最大延迟定义。",
+      "hypotheses": "前提固定最大值为四，连通性给出正图阶，因此乘积及其平方根均为正。",
+      "nonvacuity": "两个相邻顶点权重一与四，截止轮为三，可在第二轮完成，展示上界和实际完成轮的关系。",
+      "quantifiers": "截止轮随每个图的顶点数和该图的最大延迟确定，所有正图阶均进入量词。",
+      "scope_and_credit": "上取整界归功于四位原作者的猜想 3.3，Yu 猜想 1.1 重述后在第 5.2 问限定最大延迟来提问。",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "9b5fe69dce843447d6278663f84b7d542109c168f04bf2292610e6b451156150",
+  "repository": "lean4human/L4H-20261218-183348-2579-WeightedGraphBurningWithMaximumDelayFour",
+  "reviewer_operation": "site-review-H-SfYN36u0ehaiWHqEnu3udzarw6fXrrkAmx04ZYMGg",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "Yu v1 原文第 5.2 问的 HTML 锚点 S5.Thmtheorem2 明列固定二、三、四并保留全部图阶，S5.p3 说明这些固定值在该版留作开放问题。结合引言的传播规则、猜想 1.1 和第 2 节的图域，可复原固定四的完整题意。原论文定义 2.1 和猜想 3.3 给出模型与精确界的归功。AF68 的最大延迟为二倍参数加一且至少五，见证落在固定四的图域之外。",
+  "source_digest": "7609a21646401a3d91552982cd8cb81aecd1ee91e0e24a6b9f1fa1805322939c",
+  "target_id": "proposition"
+}
