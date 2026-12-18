@@ -1,0 +1,123 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let \\(G\\) be a nonempty finite simple connected graph with a positive integer transmission delay \\(w(v)\\) at each vertex.",
+      "id": "graph_domain",
+      "lean_fragment": "∀ (V : Type) [Fintype V], ∀ (G : SimpleGraph V), G.Connected →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "每个顶点 \\(v\\) 都有正整数传播延迟 \\(w(v)\\)。",
+      "id": "vertex_delays",
+      "lean_fragment": "∀ w : V → ℕ, (∀ v, 0 < w v) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does every such graph with \\(w_{\\max}=4\\) satisfy",
+      "id": "maximum_delay",
+      "lean_fragment": "YuWeightedBurning.maximumDelay w = 4 →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Rounds are numbered \\(1,2,\\ldots\\), and all vertices start inactive. In round \\(t\\), the calendar can choose no source or choose one vertex that is inactive at the start of the round.",
+      "id": "calendar_and_initial_round",
+      "lean_fragment": "abbrev YuWeightedBurning.Calendar (V : Type*) := ℕ → Option V",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "In round \\(t\\), the calendar can choose no source or choose one vertex that is inactive at the start of the round. Source selection and transmission occur concurrently.",
+      "id": "concurrent_legality",
+      "lean_fragment": "def YuWeightedBurning.Legal {V : Type*} (G : SimpleGraph V) (w : V → ℕ) (S : YuWeightedBurning.Calendar V) : Prop :=\n  ∀ t v, S t = some v → ¬ YuWeightedBurning.ActiveBy G w S t v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A selected source activates in that round, and a vertex receiving fire activates in the round it receives it. A vertex \\(v\\) first activated in round \\(t\\) transmits to all its neighbors in round \\(t+w(v)\\). Activated vertices stay active.",
+      "id": "activation_and_transmission",
+      "lean_fragment": "  | source {t r : ℕ} {v : V} (h : S t = some v) (ht : t + 1 ≤ r) : YuWeightedBurning.ActiveBy G w S r v\n  | transmit {t r : ℕ} {u v : V} (h : YuWeightedBurning.ActiveBy G w S t u) (e : G.Adj u v)\n      (ht : t + w u ≤ r) : YuWeightedBurning.ActiveBy G w S r v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A calendar completes by round \\(k\\) if every vertex is active at the end of that round.",
+      "id": "completion",
+      "lean_fragment": "def YuWeightedBurning.Completes {V : Type*} (G : SimpleGraph V) (w : V → ℕ) (S : YuWeightedBurning.Calendar V) (r : ℕ) :\n    Prop :=\n  ∀ v, YuWeightedBurning.ActiveBy G w S r v",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Let \\(b_w(G)\\) be the earliest round by which a legal source calendar can activate every vertex.",
+      "id": "minimum_and_schedule",
+      "lean_fragment": "∃ S : YuWeightedBurning.Calendar V, YuWeightedBurning.Legal G w S ∧\n        YuWeightedBurning.Completes G w S",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Does every such graph with \\(w_{\\max}=4\\) satisfy\n\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\nfor every graph order \\(n\\ge 1\\)?",
+      "id": "exact_ceiling",
+      "lean_fragment": "YuWeightedBurning.Completes G w S (Nat.ceil (Real.sqrt ((Fintype.card V : ℝ) * (YuWeightedBurning.maximumDelay w : ℝ))))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-5b6009dd6d90e6a12235ace03e6a180dbca7a01d",
+  "reading": {
+    "en": {
+      "contribution": "The formal statement captures the case where the largest delay is exactly four. It allows unequal positive vertex delays and asks for a legal calendar that activates every vertex by the exact rounded deadline.",
+      "credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani introduced the model in Definition 2.1 and proposed the bound in Conjecture 3.3. Tianxing Yu posed the fixed delay question in Question 5.2 and left it open in version one.",
+      "motivation": "The weighted burning conjecture fails in general. Yu asks whether its exact rounded bound holds for connected graphs of every order when the largest transmission delay is four.",
+      "statement": "Let \\(G\\) be a nonempty finite simple connected graph with a positive integer transmission delay \\(w(v)\\) at each vertex. Write \\(n=|V(G)|\\) and \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\). Let \\(b_w(G)\\) be the earliest round by which a legal source calendar can activate every vertex.\n\nDoes every such graph with \\(w_{\\max}=4\\) satisfy\n\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\nfor every graph order \\(n\\ge 1\\)?",
+      "title": "Vertex-weighted graph burning with maximum delay four"
+    },
+    "zh": {
+      "contribution": "形式化精确陈述最大延迟恰为四的情形，允许各点的正整数延迟不同，并要求存在一份能在精确截止轮结束前或当轮结束时激活全部顶点的合法日历。",
+      "credit": "Abdoli Masinan、Ataiy、Mehrabiun 和 Rahmani 在定义 2.1 中引入传播模型，在猜想 3.3 中提出上界。Tianxing Yu 在第 5.2 问提出固定最大延迟的子问，并在第一版中将其留作开放问题。",
+      "motivation": "顶点加权图燃烧猜想在一般情形下已有反例。Yu 询问最大传播延迟恰为四时，精确的向上取整界是否对任意图阶的连通图成立。",
+      "statement": "设 \\(G\\) 是非空有限简单连通图，每个顶点 \\(v\\) 都有正整数传播延迟 \\(w(v)\\)。记 \\(n=|V(G)|\\) 和 \\(w_{\\max}=\\max_{v\\in V(G)}w(v)\\)。记 \\(b_w(G)\\) 为合法点火日历能使所有顶点都已激活的最早轮次。\n\n对每个图阶 \\(n\\ge 1\\)，满足 \\(w_{\\max}=4\\) 的此类加权图是否都满足\n\\[\nb_w(G)\\le \\left\\lceil\\sqrt{n w_{\\max}}\\right\\rceil\n\\]\n？",
+      "title": "最大延迟为四的顶点加权图燃烧上界"
+    }
+  },
+  "repository": "lean4human/L4H-20261218-183348-2579-WeightedGraphBurningWithMaximumDelayFour",
+  "review_scope": {
+    "boundary_cases": "第零轮无人激活，轮初检查允许选中恰在当轮收到火的顶点，截止轮恰好到达也计入完成。权重四的单点图在第一轮可完成。",
+    "correspondence": {
+      "conclusion": "对每个满足前提的图和延迟配置，存在一份合法日历，使所有顶点至迟在图阶乘最大延迟的平方根向上取整之轮激活。",
+      "correspondence": "ActiveBy 的推导用真实发送点首激活轮校对。单调的截止轮语义和最小完成轮的存在性给出精确的存在日历表述。",
+      "definitions": "逐项对应每轮可选源点、轮初资格、并发、发送点延迟、累计激活、合法完成和燃烧数最小性。",
+      "hypotheses": "非空有限简单连通图，顶点延迟为严格正整数，延迟最大值须达到并恰等于四。",
+      "reviewer": "site-review-H-SfYN36u0ehaiWHqEnu3udzarw6fXrrkAmx04ZYMGg",
+      "scope": "仅审固定最大延迟恰为四的分句。AF68 构造见证立方根增长分句的否定，每个见证的最大延迟都至少为五。",
+      "source_statement": "Yu v1 第 10 页第 5 节第 5.2 问的前一分句逐个固定最大延迟并保留全部图阶。本席核对其中固定为四的情形。"
+    },
+    "dependencies": "本席以原作者定义 2.1 和猜想 3.3、Yu v1 引言和第 5 节、固定 Lean 声明及 Mathlib 标准类型语义作静态对应，另以冻结 AF68 声明检查反例作用域。",
+    "domains": "图阶可为任意正自然数，有限图可重标到该图阶的 Fin 类型。权重是顶点上的正自然数函数，可为非均匀配置。",
+    "nonvacuity": "任意正图阶可取该阶完全图，指定一点为四，其余点为一。单点情形满足同一前提，因此图阶和最大值条件均有实例。",
+    "preparer": "site-publication-5b6009dd6d90e6a12235ace03e6a180dbca7a01d",
+    "reviewer": "site-review-H-SfYN36u0ehaiWHqEnu3udzarw6fXrrkAmx04ZYMGg",
+    "source_sha256": "7609a21646401a3d91552982cd8cb81aecd1ee91e0e24a6b9f1fa1805322939c",
+    "target_digest": "7a7670e215458639e901ae5b77dd0ef61270844aa29be1b39e08c50d54134265"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Tianxing Yu"
+    ],
+    "locator": "Section 5, Question 5.2, page 10, fixed maximum delay 4",
+    "path": "README.md",
+    "prior_credit": "Abdoli Masinan, Ataiy, Mehrabiun and Rahmani introduced the burning model and proposed the exact bound in Conjecture 3.3. Tianxing Yu asked whether it holds at maximum delay 4 for all graph orders in Question 5.2 and left this case open in v1.",
+    "revision": "5b6009dd6d90e6a12235ace03e6a180dbca7a01d",
+    "sha256": "7609a21646401a3d91552982cd8cb81aecd1ee91e0e24a6b9f1fa1805322939c"
+  },
+  "source_digest": "7609a21646401a3d91552982cd8cb81aecd1ee91e0e24a6b9f1fa1805322939c",
+  "sources": {
+    "README.md": {
+      "sha256": "7609a21646401a3d91552982cd8cb81aecd1ee91e0e24a6b9f1fa1805322939c"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.Analysis.Real.Sqrt\nimport Mathlib.Analysis.SpecialFunctions.Pow.Real\nimport Mathlib.Combinatorics.SimpleGraph.Acyclic\nimport Mathlib.Data.Fintype.BigOperators\n\n\n\n/-- Index `t` selects at most one source in round `t + 1`. -/\nabbrev YuWeightedBurning.Calendar (V : Type*) := ℕ → Option V\n\n/-- Activation through a round, with the delay charged at the sending vertex. -/\ninductive YuWeightedBurning.ActiveBy {V : Type*} (G : SimpleGraph V) (w : V → ℕ) (S : YuWeightedBurning.Calendar V) :\n    ℕ → V → Prop\n  | source {t r : ℕ} {v : V} (h : S t = some v) (ht : t + 1 ≤ r) : YuWeightedBurning.ActiveBy G w S r v\n  | transmit {t r : ℕ} {u v : V} (h : YuWeightedBurning.ActiveBy G w S t u) (e : G.Adj u v)\n      (ht : t + w u ≤ r) : YuWeightedBurning.ActiveBy G w S r v\n\n/-- At the start of round `t + 1`, only activation through round `t` counts. -/\ndef YuWeightedBurning.Legal {V : Type*} (G : SimpleGraph V) (w : V → ℕ) (S : YuWeightedBurning.Calendar V) : Prop :=\n  ∀ t v, S t = some v → ¬ YuWeightedBurning.ActiveBy G w S t v\n\ndef YuWeightedBurning.Completes {V : Type*} (G : SimpleGraph V) (w : V → ℕ) (S : YuWeightedBurning.Calendar V) (r : ℕ) :\n    Prop :=\n  ∀ v, YuWeightedBurning.ActiveBy G w S r v\n\ndef YuWeightedBurning.maximumDelay {V : Type*} [Fintype V] (w : V → ℕ) : ℕ :=\n  Finset.univ.sup w\n\n\n\n/-- The exact ceiling for every graph order at the specified maximum delay. -/\ndef wishpool_target_prop : Prop :=\n  ∀ (V : Type) [Fintype V], ∀ (G : SimpleGraph V), G.Connected →\n    ∀ w : V → ℕ, (∀ v, 0 < w v) →\n      YuWeightedBurning.maximumDelay w = 4 →\n      ∃ S : YuWeightedBurning.Calendar V, YuWeightedBurning.Legal G w S ∧\n        YuWeightedBurning.Completes G w S (Nat.ceil (Real.sqrt ((Fintype.card V : ℝ) * (YuWeightedBurning.maximumDelay w : ℝ))))\n",
+    "state": "preparing",
+    "target_digest": "7a7670e215458639e901ae5b77dd0ef61270844aa29be1b39e08c50d54134265"
+  },
+  "target_id": "proposition"
+}
