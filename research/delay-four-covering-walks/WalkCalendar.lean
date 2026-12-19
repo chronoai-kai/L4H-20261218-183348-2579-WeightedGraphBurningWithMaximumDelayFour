@@ -40,6 +40,27 @@ private theorem advanceBackward (steps : ∀ i, f i = f (i + 1) ∨ G.Adj (f i) 
     have finish := ih atPrevious
     rwa [Nat.succ_mul, show r + (d * W + W) = r + W + d * W by omega]
 
+theorem reach_of_center {S : Calendar V} {k j i center : ℕ}
+    (steps : ∀ i, f i = f (i + 1) ∨ G.Adj (f i) (f (i + 1)))
+    (delay : ∀ v, w v ≤ W) (hj : j < k) (source : S (k - 1 - j) = some (f center))
+    (lower : i ≤ center + j / W) (upper : center ≤ i + j / W) :
+    ActiveBy G w S k (f i) := by
+  let t := k - 1 - j
+  have active : ActiveBy G w S (t + 1) (f center) := .source source le_rfl
+  have budget : t + 1 + j / W * W ≤ k := by
+    have := Nat.div_mul_le_self j W
+    dsimp [t]
+    omega
+  by_cases forward : center ≤ i
+  · have within : i - center ≤ j / W := by omega
+    have reach := advanceForward steps delay center (i - center) active
+    rw [Nat.add_sub_of_le forward] at reach
+    exact activeLater reach ((Nat.add_le_add_left (Nat.mul_le_mul_right _ within) _).trans budget)
+  · have within : center - i ≤ j / W := by omega
+    have same : i + (center - i) = center := Nat.add_sub_of_le (by omega)
+    have reach := advanceBackward steps delay i (center - i) (same.symm ▸ active)
+    exact activeLater reach ((Nat.add_le_add_left (Nat.mul_le_mul_right _ within) _).trans budget)
+
 /-- A walk with at most the available number of positions supplies a burning calendar. -/
 theorem legal_calendar_of_coveringWalk
     (f : ℕ → V) (steps : ∀ i, f i = f (i + 1) ∨ G.Adj (f i) (f (i + 1)))
@@ -52,26 +73,14 @@ theorem legal_calendar_of_coveringWalk
   refine ⟨S, fun v => ?_⟩
   obtain ⟨i, hi, rfl⟩ := covers v
   obtain ⟨j, hj, lower, upper⟩ := exists_covering_interval W k i (hi.trans_le capacity)
-  let t := k - 1 - j
   let center := walkCapacity W j + j / W
-  have flip : k - 1 - t = j := by dsimp [t]; omega
-  have active : ActiveBy G w S (t + 1) (f center) := by
-    apply ActiveBy.source (t := t)
-    · simp [S, flip, center]
-    · exact le_rfl
-  have budget : t + 1 + j / W * W ≤ k := by
-    have := Nat.div_mul_le_self j W
-    dsimp [t]
-    omega
   rw [walkCapacity_succ] at upper
-  by_cases forward : center ≤ i
-  · have within : i - center ≤ j / W := by dsimp [center] at *; omega
-    have reach := advanceForward steps delay center (i - center) active
-    rw [Nat.add_sub_of_le forward] at reach
-    exact activeLater reach ((Nat.add_le_add_left (Nat.mul_le_mul_right _ within) _).trans budget)
-  · have within : center - i ≤ j / W := by dsimp [center]; omega
-    have same : i + (center - i) = center := Nat.add_sub_of_le (by omega)
-    have reach := advanceBackward steps delay i (center - i) (same.symm ▸ active)
-    exact activeLater reach ((Nat.add_le_add_left (Nat.mul_le_mul_right _ within) _).trans budget)
+  refine reach_of_center (center := center) steps delay hj ?_ ?_ ?_
+  · have flip : k - 1 - (k - 1 - j) = j := by omega
+    simp [S, flip, center]
+  · dsimp [center]
+    omega
+  · dsimp [center]
+    omega
 
 end YuWeightedBurning
