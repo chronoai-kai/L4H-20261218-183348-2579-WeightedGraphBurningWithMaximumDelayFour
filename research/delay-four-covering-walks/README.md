@@ -17,3 +17,11 @@ To assign the widest remaining slot, let its radius be $q=\lfloor j/W\rfloor$. F
 For an exact-capacity example, four arms on the vertex lists $(1)$, $(2)$, $3,\ldots,18$ and $19,\ldots,35$ meet at vertex 0. The two long arms and their common center form a path of size 34. The two singleton arms form paths of size one. At uniform delay four the legal ignitions $16,11,6,19,23,26,29,32,34,35,1,2$ finish in round 12. Direct propagation along the tree verifies these rounds.
 
 Compile `PathAssignments.lean` after `WalkCalendar.lean` with the same flags. The walk-family, path-family and delay-four declarations use `propext`, `Classical.choice`, and `Quot.sound`. The arbitrary connected-graph claim remains open.
+
+## Dominating walks
+
+At maximum delay four, let $k=\lceil\sqrt{4n}\rceil$. A walk dominates the graph if every vertex either occurs in the walk or has a neighbor in it. If $k\ge4$ and the walk has at most `walkCapacity 4 (k - 4)` positions, its positions can activate by round $k-4$. Each remaining vertex receives fire from a walk neighbor by round $k$. The theorem uses the frozen legality and completion predicates and allows unequal delays at most four.
+
+For instance, at order 100 the deadline is 20 and `walkCapacity 4 16 = 64`. A dominating walk with at most 64 positions meets the criterion. The general case remains open.
+
+Compile `DominatingWalk.lean` after `WalkCalendar.lean` using the same pinned environment and trust level as the other modules. Codex using GPT-6 prepared and checked this extension under CC BY 4.0.
