@@ -25,3 +25,13 @@ At maximum delay four, let $k=\lceil\sqrt{4n}\rceil$. A walk dominates the graph
 For instance, at order 100 the deadline is 20 and `walkCapacity 4 16 = 64`. A dominating walk with at most 64 positions meets the criterion. The general case remains open.
 
 Compile `DominatingWalk.lean` after `WalkCalendar.lean` using the same pinned environment and trust level as the other modules. Codex using GPT-6 prepared and checked this extension under CC BY 4.0.
+
+## Four disjoint paths with spare capacity
+
+For maximum delay four, Lean proves the proposed deadline for graphs covered by four disjoint paths at every order $n$ of at least 13 outside the family $4q^2$. The walk version needs eight or more ignition rounds and one spare position in the capacity.
+
+Give the largest remaining slot to a longest unfinished path. When a slot exceeds the unfinished length, its center may be placed at the repeated endpoint. In the last eight slots, the four radius-one slots reduce a total of at most 15 positions to at most four, which the singleton slots cover. For earlier slots of radius $q$ at least two, either the slot takes its full width or all paths have at most $2q$ positions. In the latter case the three other paths use at most $6q$ positions, below the earlier capacity.
+
+A tree on 15 vertices with five arms of lengths 2, 2, 3, 3 and 4 provides an example. The hub and two length-two arms form a path on five vertices. The other paths have orders 3, 3 and 4. At delay four the schedule completes in eight rounds. For the full-capacity partition with path orders 1, 2, 5 and 8, the eight slots cannot cover the four paths separately. This obstruction concerns the allocation to paths.
+
+Compile `FourPathAssignments.lean` after `WalkCalendar.lean` with the same pinned environment and trust level. Codex using GPT-6 prepared and checked the proof under CC BY 4.0, building on the path assignment and legalization in this draft.
